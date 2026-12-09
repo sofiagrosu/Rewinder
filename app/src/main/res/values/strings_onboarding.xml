@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the first-run guide (OnboardingActivity) -->
+<resources>
+    <string name="ob_skip">Skip</string>
+    <string name="ob_back">Back</string>
+    <string name="ob_next">Next</string>
+    <string name="ob_start">Get started</string>
+
+    <string name="ob_welcome_title">Welcome to Rewinder</string>
+    <string name="ob_welcome_text">Rewinder helps you remember what you study, with short questions at the right moments instead of long study sessions.</string>
+    <string name="ob_welcome_point1">• Upload your notes or a PDF and let AI write the questions</string>
+    <string name="ob_welcome_point2">• Check, edit, delete or add questions before they are used</string>
+    <string name="ob_welcome_point3">• Answer from the notification, in the app or on your watch</string>
+
+    <string name="ob_breaks_title">Questions come in your breaks</string>
+    <string name="ob_breaks_text">When you stop walking or sit still for a while, Rewinder sends a short set of questions. You can answer each one right in the notification.</string>
+    <string name="ob_breaks_point1">• Walking again? The question is withdrawn.</string>
+    <string name="ob_breaks_point2">• Not a good moment? Swipe the question away and Rewinder waits until the next set.</string>
+    <string name="ob_breaks_point3">• Want to practise now? Tap Practice on Home.</string>
+
+    <string name="ob_rhythm_title">Set your rhythm</string>
+    <string name="ob_rhythm_text">You can change all of this later in Settings.</string>
+
+    <string name="ob_permissions_title">Three permissions</string>
+    <string name="ob_permissions_text">After this guide, Android will ask you for:</string>
+    <string name="ob_permissions_point1">• Notifications, to show you the questions.</string>
+    <string name="ob_permissions_point2">• Physical activity, to notice when you stop walking. Your steps are only used on your phone.</string>
+    <string name="ob_permissions_point3">• Calendar (optional), so no questions come while you are busy in an event. You can turn this off in Settings.</string>
+    <string name="ob_permissions_note">Without notifications and physical activity, Rewinder can\'t send questions in your breaks. The calendar is up to you.</string>
+</resources>
