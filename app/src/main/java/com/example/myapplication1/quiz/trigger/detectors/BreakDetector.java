@@ -15,6 +15,7 @@ import android.util.Log;
 
 import androidx.core.content.ContextCompat;
 
+import com.example.myapplication1.quiz.settings.QuizSettings;
 import com.example.myapplication1.quiz.trigger.MomentDetector;
 import com.example.myapplication1.quiz.trigger.MomentListener;
 import com.example.myapplication1.quiz.trigger.TriggerConfig;
@@ -31,14 +32,16 @@ import java.util.ArrayDeque;
  * The app starts in "not walking" too, so sitting with the phone also starts a break
  * after STOPPED_FOR_MILLIS without steps.
  *
- * During a break, questions come in sets of QUESTIONS_PER_SET. Spacing counts from the ANSWER:
- * the next question comes QUESTION_SPACING_MILLIS after the previous one was answered, the next
- * set PAUSE_BETWEEN_SETS_MILLIS after the last question of the set was answered (or right after
+ * During a break, questions come in sets (size chosen by the user, QuizSettings.getQuestionsPerSet).
+ * Spacing counts from the ANSWER: the next question comes QUESTION_SPACING_MILLIS after the previous
+ * one was answered, the next set QuizSettings.getMinutesBetweenSets() after the last question of the
+ * set was answered (or right after
  * "bad moment"). While a question waits for an answer nothing new is sent. Only questions really
  * sent count; a blocked moment is retried after RETRY_AFTER_NOT_SENT_MILLIS.
  * "Walking again" = MIN_STEPS_TO_COUNT_AS_WALKING steps within WALKING_WINDOW_MILLIS;
  * a few single steps (shifting feet at the bus stop) don't end the break.
- * All numbers: see TriggerConfig.
+ * All other numbers: see TriggerConfig. The two user settings are read live at every use,
+ * so a change in Settings applies without restarting anything.
  *
  * Needs the ACTIVITY_RECOGNITION permission (Android 10+) and must run in a foreground
  * service, because Android doesn't give sensor data to background apps otherwise.
@@ -52,6 +55,7 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
 
     private SensorManager sensorManager;
     private MomentListener listener;
+    private QuizSettings settings;         // set size and pause between sets (chosen by the user)
 
     private long lastStepAt;               // or the start time, if no step yet
     private boolean walking = false;       // walked enough recently
@@ -74,6 +78,7 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
     @Override
     public void start(Context context, MomentListener listener) {
         this.listener = listener;
+        this.settings = new QuizSettings(context);
         resetToNotWalking();
 
         if (!hasActivityPermission(context)) {
@@ -128,7 +133,7 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
         if (waitingForAnswer) return;          // the next question comes only after the answer
         if (now < nextMomentAt) return;
 
-        if (questionsInSet == TriggerConfig.QUESTIONS_PER_SET) {
+        if (questionsInSet >= questionsPerSet()) {   // >= : the user may have lowered the set size meanwhile
             questionsInSet = 0;   // the pause is over: a new set starts
         }
         TriggerStatus.questionsInSet = questionsInSet + 1;   // read by the coordinator while sending
@@ -142,7 +147,7 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
         questionsInSet++;
         waitingForAnswer = true;
         cameFromWalking = false;   // only the very first question says "you stopped walking"
-        Log.d(TAG, "Break: question " + questionsInSet + " of " + TriggerConfig.QUESTIONS_PER_SET
+        Log.d(TAG, "Break: question " + questionsInSet + " of " + questionsPerSet()
                 + " sent, waiting for the answer");
     }
 
@@ -152,9 +157,9 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
         if (!waitingForAnswer) return;
         waitingForAnswer = false;
         long now = SystemClock.elapsedRealtime();
-        boolean setFinished = questionsInSet >= TriggerConfig.QUESTIONS_PER_SET;
+        boolean setFinished = questionsInSet >= questionsPerSet();
         nextMomentAt = now + (setFinished
-                ? TriggerConfig.PAUSE_BETWEEN_SETS_MILLIS
+                ? pauseBetweenSetsMillis()
                 : TriggerConfig.QUESTION_SPACING_MILLIS);
         Log.d(TAG, "Answered: next " + (setFinished ? "set" : "question") + " in "
                 + ((nextMomentAt - now) / 1000) + " s (if still on a break)");
@@ -199,14 +204,25 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
     @Override
     public void postponeCycle() {
         if (!inBreak) return;
-        questionsInSet = TriggerConfig.QUESTIONS_PER_SET;   // the set counts as finished
+        questionsInSet = questionsPerSet();                 // the set counts as finished
         waitingForAnswer = false;                           // the question was withdrawn
-        nextMomentAt = SystemClock.elapsedRealtime() + TriggerConfig.PAUSE_BETWEEN_SETS_MILLIS;
+        nextMomentAt = SystemClock.elapsedRealtime() + pauseBetweenSetsMillis();
         Log.d(TAG, "Bad moment: the rest of the set is skipped, trying again in "
-                + TriggerConfig.PAUSE_BETWEEN_SETS_MILLIS / 60_000 + " min");
+                + pauseBetweenSetsMillis() / 60_000 + " min");
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** The user's set size (Settings); the default if the detector was not started yet. */
+    private int questionsPerSet() {
+        return settings != null ? settings.getQuestionsPerSet() : TriggerConfig.DEFAULT_QUESTIONS_PER_SET;
+    }
+
+    /** The user's pause between sets (Settings), in milliseconds. */
+    private long pauseBetweenSetsMillis() {
+        int minutes = settings != null ? settings.getMinutesBetweenSets() : TriggerConfig.DEFAULT_MINUTES_BETWEEN_SETS;
+        return minutes * 60_000L;
+    }
 
     private void resetToNotWalking() {
         recentSteps.clear();
@@ -225,7 +241,7 @@ public class BreakDetector implements MomentDetector, SensorEventListener {
     private String reasonFor(int questionNumber) {
         if (questionNumber == 1 && cameFromWalking) return "You stopped walking";
         if (questionNumber == 1) return "You've been still for a while";
-        return "Break: question " + questionNumber + " of " + TriggerConfig.QUESTIONS_PER_SET;
+        return "Break: question " + questionNumber + " of " + questionsPerSet();
     }
 
     private static boolean hasActivityPermission(Context context) {

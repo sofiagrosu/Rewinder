@@ -96,7 +96,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPickPdf"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/AppOutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/upload_pick_pdf" />
@@ -115,7 +115,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRemovePdf"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/AppDangerTextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/upload_remove_pdf"
@@ -138,7 +138,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTrueFalse"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -146,7 +146,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTwoOptions"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -154,7 +154,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMissingWord"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -181,14 +181,14 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCount5"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="5" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCount10"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -196,7 +196,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCount15"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="15" />
@@ -222,14 +222,14 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipEasy"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/difficulty_easy" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMedium"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
@@ -237,7 +237,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipHard"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/AppFilterChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/difficulty_hard" />

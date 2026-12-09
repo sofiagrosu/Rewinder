@@ -13,6 +13,13 @@
     <string name="qs_goal_title">Daily goal</string>
     <string name="qs_goal_description">How many questions you want to answer each day. Home shows your progress.</string>
 
+    <string name="qs_set_title">Questions per set</string>
+    <string name="qs_set_description">How many questions come one after another during a break.</string>
+    <string name="qs_pause_title">Pause between sets</string>
+    <string name="qs_pause_description">How long to wait after a set before the next one starts.</string>
+    <string name="qs_minutes_format">%1$d min</string>
+    <string name="qs_show_guide">Show the guide again</string>
+
     <string name="qs_quiet_title">Quiet hours</string>
     <string name="qs_quiet_description">No questions during these hours, e.g. while you sleep.</string>
     <string name="qs_from">From %1$s</string>

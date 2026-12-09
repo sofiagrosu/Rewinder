@@ -20,7 +20,6 @@ import com.example.myapplication1.quiz.settings.QuizSettings;
 import com.example.myapplication1.quiz.ui.PracticeActivity;
 import com.example.myapplication1.quiz.whynow.WhyNowFragment;
 import com.example.myapplication1.stats.StatsCalculator;
-import com.example.myapplication1.upload.UploadMaterialFragment;
 import com.example.myapplication1.util.RoPlural;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -62,13 +61,11 @@ public class HomeFragment extends Fragment {
         txtAccuracy = view.findViewById(R.id.txtAccuracy);
         subjectsContainer = view.findViewById(R.id.subjectsContainer);
         MaterialButton btnWhyNow = view.findViewById(R.id.btnWhyNow);
-        MaterialButton btnUpload = view.findViewById(R.id.btnUpload);
 
-        // ---- 2. Taps: both screens open on top of Home; Back returns here ----
+        // ---- 2. Taps: "Why now?" opens on top of Home; Back returns here ----
+        // (Upload material is only on the Subjects tab)
         btnWhyNow.setOnClickListener(v ->
                 ((MainActivity) requireActivity()).openScreen(new WhyNowFragment()));
-        btnUpload.setOnClickListener(v ->
-                ((MainActivity) requireActivity()).openScreen(new UploadMaterialFragment()));
 
         // QUIZ: practice set of 3 questions in the app; Home refreshes when it closes (onResume)
         view.findViewById(R.id.btnPractice).setOnClickListener(v ->

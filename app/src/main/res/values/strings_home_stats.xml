@@ -20,7 +20,6 @@
     <string name="why_now">Why now?</string>
     <string name="active_subjects">Active subjects</string>
     <string name="in_rotation">%1$s in rotation</string>
-    <string name="upload_material">Upload material</string>
     <!--  ===== Stats =====  -->
     <string name="stats_title">Stats</string>
     <string name="stats_subtitle">Last 7 days</string>

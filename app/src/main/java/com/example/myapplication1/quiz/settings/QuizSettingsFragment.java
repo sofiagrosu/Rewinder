@@ -2,6 +2,7 @@ package com.example.myapplication1.quiz.settings;
 
 import android.Manifest;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -16,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.myapplication1.R;
+import com.example.myapplication1.onboarding.OnboardingActivity;
 import com.example.myapplication1.quiz.QuizService;
 import com.example.myapplication1.quiz.trigger.TriggerConfig;
 import com.example.myapplication1.quiz.trigger.blocked.BlockedTimeSource;
@@ -33,7 +35,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * TEMPORARY settings screen, to test the quiz: quiet hours + calendar.
+ * Quiz settings screen: monitoring, daily goal, set size + pause between sets, quiet hours, calendar,
+ * and a button that opens the first-run guide again.
  * Everything is saved through QuizSettings, so the team's real Settings screen can replace
  * this fragment without changing anything in the quiz.
  * Changes apply immediately: the quiz reads the settings at every moment it detects.
@@ -44,6 +47,8 @@ public class QuizSettingsFragment extends Fragment {
 
     private MaterialSwitch switchMonitoring;
     private TextView txtGoalValue;
+    private TextView txtSetSizeValue;
+    private TextView txtPauseValue;
     private MaterialSwitch switchQuietHours;
     private MaterialButton btnQuietStart;
     private MaterialButton btnQuietEnd;
@@ -88,6 +93,31 @@ public class QuizSettingsFragment extends Fragment {
         view.findViewById(R.id.btnGoalPlus).setOnClickListener(v -> changeGoal(TriggerConfig.DAILY_GOAL_STEP));
         txtGoalValue.setText(String.valueOf(settings.getDailyGoal()));
 
+        // ---- sets of questions: size and pause (read live by BreakDetector) ----
+        txtSetSizeValue = view.findViewById(R.id.txtSetSizeValue);
+        txtPauseValue = view.findViewById(R.id.txtPauseValue);
+        view.findViewById(R.id.btnSetSizeMinus).setOnClickListener(v -> {
+            settings.setQuestionsPerSet(settings.getQuestionsPerSet() - 1);   // clamped inside QuizSettings
+            showSetValues();
+        });
+        view.findViewById(R.id.btnSetSizePlus).setOnClickListener(v -> {
+            settings.setQuestionsPerSet(settings.getQuestionsPerSet() + 1);
+            showSetValues();
+        });
+        view.findViewById(R.id.btnPauseMinus).setOnClickListener(v -> {
+            settings.stepMinutesBetweenSets(-1);
+            showSetValues();
+        });
+        view.findViewById(R.id.btnPausePlus).setOnClickListener(v -> {
+            settings.stepMinutesBetweenSets(+1);
+            showSetValues();
+        });
+        showSetValues();
+
+        // ---- the first-run guide, again ----
+        view.findViewById(R.id.btnShowGuide).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), OnboardingActivity.class)));
+
         // ---- quiet hours ----
         switchQuietHours.setChecked(settings.isQuietHoursEnabled());
         switchQuietHours.setOnCheckedChangeListener((button, checked) -> {
@@ -120,6 +150,8 @@ public class QuizSettingsFragment extends Fragment {
         super.onResume();
         if (txtStatus != null) {
             showMonitoringState();
+            showSetValues();   // the guide may have changed them
+            switchQuietHours.setChecked(settings.isQuietHoursEnabled());
             refresh();   // e.g. the time changed while the screen was hidden
         }
     }
@@ -141,6 +173,11 @@ public class QuizSettingsFragment extends Fragment {
     private void changeGoal(int delta) {
         settings.setDailyGoal(settings.getDailyGoal() + delta);   // clamped inside QuizSettings
         txtGoalValue.setText(String.valueOf(settings.getDailyGoal()));
+    }
+
+    private void showSetValues() {
+        txtSetSizeValue.setText(String.valueOf(settings.getQuestionsPerSet()));
+        txtPauseValue.setText(getString(R.string.qs_minutes_format, settings.getMinutesBetweenSets()));
     }
 
     // ---------------------------------------------------------------- UI updates

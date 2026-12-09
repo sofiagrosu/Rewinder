@@ -1,6 +1,7 @@
 package com.example.myapplication1;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +19,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.myapplication1.home.HomeFragment;
+import com.example.myapplication1.onboarding.OnboardingActivity;
 import com.example.myapplication1.quiz.QuizService;
 import com.example.myapplication1.quiz.settings.QuizSettings;
 import com.example.myapplication1.quiz.settings.QuizSettingsFragment;
@@ -56,8 +58,18 @@ public class MainActivity extends AppCompatActivity {
                 if (Boolean.FALSE.equals(results.get(Manifest.permission.POST_NOTIFICATIONS))) {
                     Toast.makeText(this, "Notifications denied: questions can't be shown", Toast.LENGTH_LONG).show();
                 }
+                // calendar (optional): granted = "busy in my calendar" turns on, denied = it stays off
+                Boolean calendar = results.get(Manifest.permission.READ_CALENDAR);
+                if (calendar != null) {
+                    new QuizSettings(this).setCalendarEnabled(calendar);
+                }
                 QuizService.restartDetectors(this);   // detectors that were missing a permission start now
             });
+
+    // ---- First-run guide: when it closes (finished or skipped), the permissions are asked ----
+    private final ActivityResultLauncher<Intent> onboardingLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> askForQuizPermissions(true));
 
     // ---- QUIZ: the question waiting for an answer, as a banner above the tabs ----
     private QuestionBanner questionBanner;
@@ -106,7 +118,15 @@ public class MainActivity extends AppCompatActivity {
         // ---- QUIZ: start the background service that sends the questions ----
         // It keeps running when the app is closed; stop it from its notification ("Stop").
         QuizService.start(this);
-        askForQuizPermissions();   // if something is granted now, the service restarts its detectors
+
+        // ---- First run: the guide first (it explains the permissions), then the permission dialogs ----
+        if (!new QuizSettings(this).isOnboardingDone()) {
+            if (savedInstanceState == null) {   // after a rotation the guide is already open
+                onboardingLauncher.launch(new Intent(this, OnboardingActivity.class));
+            }
+        } else {
+            askForQuizPermissions(false);   // if something is granted now, the service restarts its detectors
+        }
     }
 
     // ---- QUIZ: the banner follows the quiz only while the app is on screen ----
@@ -158,9 +178,12 @@ public class MainActivity extends AppCompatActivity {
      * QUIZ: asks, in one dialog sequence, for the permissions that are still missing:
      *   - POST_NOTIFICATIONS (Android 13+ only; before that, notifications are allowed by default)
      *   - ACTIVITY_RECOGNITION (Android 10+), needed by the step sensor (BreakDetector)
-     *   - READ_CALENDAR, only if the calendar is turned on in the quiz settings
+     *   - READ_CALENDAR (optional): right after the first-run guide (which explains all three),
+     *     later only if the calendar is turned on in the quiz settings
+     *
+     * @param afterGuide true when called as the guide closes: the calendar is asked too
      */
-    private void askForQuizPermissions() {
+    private void askForQuizPermissions(boolean afterGuide) {
         List<String> missing = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && !isGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -170,8 +193,8 @@ public class MainActivity extends AppCompatActivity {
                 && !isGranted(Manifest.permission.ACTIVITY_RECOGNITION)) {
             missing.add(Manifest.permission.ACTIVITY_RECOGNITION);
         }
-        // only if the user turned the calendar on (Settings); off by default
-        if (new QuizSettings(this).isCalendarEnabled()
+        // after the guide; otherwise only if the user turned the calendar on (Settings)
+        if ((afterGuide || new QuizSettings(this).isCalendarEnabled())
                 && !isGranted(Manifest.permission.READ_CALENDAR)) {
             missing.add(Manifest.permission.READ_CALENDAR);
         }

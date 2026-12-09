@@ -45,6 +45,13 @@
     <string name="edit_correct">correct</string>
     <string name="edit_save">Save</string>
     <string name="edit_err_empty">Please fill in the question and options.</string>
+    <string name="edit_err_gap">Mark the missing word in the sentence with ____ (four underscores).</string>
+    <string name="edit_gap_hint">Sentence with ____ for the missing word</string>
+    <string name="edit_statement_hint">Statement (true or false)</string>
+    <string name="edit_correct_info">Tap the circle next to the correct answer.</string>
+    <string name="add_title">New question</string>
+    <string name="add_pick_type">What kind of question?</string>
+    <string name="review_add">Add question</string>
     <string name="type_label_true_false">True / False</string>
     <string name="type_label_two_options">Two options</string>
     <string name="type_label_missing_word">Missing word</string>

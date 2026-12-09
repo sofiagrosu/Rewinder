@@ -1,12 +1,34 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MyApplication1" parent="Theme.Material3.DayNight.NoActionBar">
+    <!--
+        Base application theme.
+        The app has ONE light palette (see colors.xml), so the theme is always light, also when
+        the phone is in dark mode. Before, with DayNight, dark mode gave the buttons, chips and
+        input fields light-grey "dark mode" texts on our light backgrounds (poor contrast).
+        Every color role the Material components read is set here explicitly, so nothing falls
+        back to Material's default purple/grey values.
+        values-night/themes.xml is a copy of this file (keep them identical).
+    -->
+    <style name="Base.Theme.MyApplication1" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/lavender_pale</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
         <item name="colorSecondary">@color/blue_deep</item>
+        <item name="colorOnSecondary">@color/white</item>
         <item name="colorSecondaryContainer">@color/blue_pale</item>
+        <item name="colorOnSecondaryContainer">@color/blue_deep</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/track</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/text_secondary</item>
+        <item name="colorOutlineVariant">@color/card_stroke</item>
+        <item name="colorError">@color/danger</item>
+        <item name="colorOnError">@color/white</item>
+        <item name="colorOnBackground">@color/text_primary</item>
         <item name="android:colorBackground">@color/background</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

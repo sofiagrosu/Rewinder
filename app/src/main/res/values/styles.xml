@@ -27,6 +27,35 @@
         <item name="cornerRadius">14dp</item>
     </style>
 
+    <!-- Choice chips (Upload: question types, count, difficulty).
+         Selected = purple with white text, not selected = white with dark text and a clear outline. -->
+    <style name="AppFilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1.5dp</item>
+        <item name="checkedIconTint">@color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Secondary buttons (Pick PDF, Cancel, Add question...): white, purple outline, bold purple text.
+         Same look as the "Practice" button on Home. -->
+    <style name="AppOutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/outlined_button_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="strokeColor">@color/outlined_button_content</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="iconTint">@color/outlined_button_content</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <!-- Text-only button for removing something (Remove PDF): red text -->
+    <style name="AppDangerTextButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/danger</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- The "pill" behind the selected icon in the bottom bar -->
     <style name="AppActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/lavender_pale</item>

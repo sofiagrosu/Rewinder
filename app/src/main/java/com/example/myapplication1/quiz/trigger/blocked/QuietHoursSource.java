@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Quiet hours from the settings (default 22:00 – 08:00), repeated every day.
- * Handles intervals that cross midnight: 22:00 – 08:00 means "from 22:00 until 08:00 the next day".
+ * Quiet hours from the settings (default 22:00 – 07:00), repeated every day.
+ * Handles intervals that cross midnight: 22:00 – 07:00 means "from 22:00 until 07:00 the next day".
  */
 public class QuietHoursSource implements BlockedTimeSource {
 

@@ -27,6 +27,6 @@ public final class TriggerStatus {
     /** SystemClock.elapsedRealtime() when the current break started (0 if none). */
     public static volatile long breakStartedAt = 0;
 
-    /** Which question of the current set was sent last (1..QUESTIONS_PER_SET), 0 = none. */
+    /** Which question of the current set was sent last (1..questions per set, see QuizSettings), 0 = none. */
     public static volatile int questionsInSet = 0;
 }

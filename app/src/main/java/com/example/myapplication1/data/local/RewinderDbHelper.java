@@ -21,8 +21,9 @@ import java.util.List;
  * Tables (see Rows for the columns):
  *   subjects, questions, answers (history), moment_feedback, question_progress (Leitner box etc.)
  *
- * The first time the app runs, the database is filled with SampleData
- * (4 subjects, 32 questions) so that every screen has something to show.
+ * The database starts EMPTY: every user builds their own subjects (Upload material → Review).
+ * For a demo (lab presentation) set SEED_SAMPLE_DATA = true: then the first run fills it with
+ * SampleData (4 subjects, 32 questions) so that every screen has something to show.
  */
 public final class RewinderDbHelper extends SQLiteOpenHelper {
 
@@ -32,12 +33,20 @@ public final class RewinderDbHelper extends SQLiteOpenHelper {
      * Raise this number when you change the tables below. Then onUpgrade() runs.
      * For now onUpgrade simply deletes everything and starts again (fine while developing).
      */
-    private static final int DB_VERSION = 2;   // 2: added the ignored_questions table
+    private static final int DB_VERSION = 3;   // 2: added the ignored_questions table
+                                               // 3: sample subjects removed (each user has their own)
+
+    /**
+     * false = the app starts with NO subjects/questions (real use: each user uploads their own).
+     * true  = first run inserts SampleData (demo). Only matters when the database file is created.
+     */
+    public static final boolean SEED_SAMPLE_DATA = false;
 
     /**
      * true  = on first launch, also insert a made-up answer history for the last 7 days,
      *         so Home and Stats look alive (good for the lab presentation).
      * false = start with an EMPTY history (real use: stats start from zero).
+     * Used only together with SEED_SAMPLE_DATA = true (the history is about the sample questions).
      * Only matters when the database file is created. To apply a change: uninstall the app
      * (or Settings > Apps > Rewinder > Storage > Clear data) and run again.
      */
@@ -118,9 +127,11 @@ public final class RewinderDbHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion == 1) {
+        if (oldVersion == 1 || oldVersion == 2) {
             // 1 -> 2: only a new table, so the user's data is kept
-            createIgnoredTable(db);
+            if (oldVersion == 1) createIgnoredTable(db);
+            // 2 -> 3: the sample subjects inserted at the first run are removed, the user's own stay
+            if (!SEED_SAMPLE_DATA) removeSampleData(db);
             return;
         }
         // Any other version: development shortcut, delete everything and create it again.
@@ -133,8 +144,31 @@ public final class RewinderDbHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
+    /**
+     * Deletes the SampleData subjects with all their questions, answers, progress and ignored
+     * records, plus the demo "good moment" feedback. The user's own subjects always have higher
+     * ids (nextSubjectId = biggest id + 1), so they are not touched.
+     */
+    private static void removeSampleData(SQLiteDatabase db) {
+        StringBuilder ids = new StringBuilder();
+        for (Subject s : SampleData.subjects()) {
+            if (ids.length() > 0) ids.append(',');
+            ids.append(s.getId());
+        }
+        String inSample = "subject_id IN (" + ids + ")";
+        db.delete(Rows.ANSWERS, inSample, null);
+        db.delete(Rows.IGNORED, inSample, null);
+        db.delete(Rows.QUESTIONS, inSample, null);
+        db.delete(Rows.SUBJECTS, "id IN (" + ids + ")", null);
+        // progress has only question_id: keep the rows whose question still exists
+        db.delete(Rows.PROGRESS, "question_id NOT IN (SELECT id FROM " + Rows.QUESTIONS + ")", null);
+        // the feedback has no subject; the rows inserted by the demo can't be told apart from real ones
+        db.delete(Rows.FEEDBACK, null, null);
+    }
+
     /** Fills the new, empty database. Runs inside the transaction Android opens for onCreate. */
     private void seed(SQLiteDatabase db) {
+        if (!SEED_SAMPLE_DATA) return;   // real use: start empty
         List<Question> questions = SampleData.questions();
 
         for (Subject s : SampleData.subjects()) {
