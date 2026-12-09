@@ -13,8 +13,8 @@ android {
         applicationId = "com.rewinder"
         minSdk = 29   // Android 10: the oldest test phone
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
